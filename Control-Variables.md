@@ -1,79 +1,78 @@
 # Control Variables Reference
 
-Complete list of all 56 control variables used in SANDAG PopulationSim.
+Complete reference for the control variables and reporting measures used in SANDAG PopulationSim.
 
 ## Overview
 
-Control variables are demographic totals that PopulationSim matches during synthesis. Each control has:
+Fitting controls are demographic totals that PopulationSim matches during synthesis. This page also documents reporting measures, which are evaluated but do not constrain synthesis. Each fitting control has:
 - **Target:** Household (`household`) or Person (`person`)
 - **Geography:** Where control is applied (`region`, `puma`, or `mgra`)
 - **Importance:** Weight for balancing (higher = more precise matching)
-- **Expression:** PUMS variable logic for classification
+- **Expression:** Seed-data field logic for classification
 - **Description:** Human-readable explanation
 
-## Importance Weights
+## Fitting Control Counts
 
-| Range | Meaning | Example Use |
-|-------|---------|-------------|
-| 1,000,000,000 | **Critical** - Must match exactly | Total households |
-| 1,000,000 | **Very High** - Top priority | Sex totals |
-| 250,000 | **High** - Important demographics | Household size |
-| 100,000 | **Medium** - Standard controls | Income, age, race |
+| Target group | Fitting controls |
+|--------------|------------------|
+| Household | 16 |
+| Person | 38 |
+| **Total** | **54** |
 
-Higher importance = tighter constraint during IPF optimization.
+The two children-presence measures are reporting-only and are listed separately below. Fitting-control definitions and importance values come from [`controls.csv`](https://github.com/SANDAG/Population-Sim/blob/main/populationsim/configs/controls.csv); reporting measures come from [`reporting_controls.csv`](https://github.com/SANDAG/Population-Sim/blob/main/populationsim/configs/reporting_controls.csv).
 
-## Household Controls (18 total)
+## Household Controls (16 total)
 
-### Total Households (1 control)
+### Total Households
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 1 | `Total_HH` | mgra | 1,000,000,000 | `(WGTP > 0) & (WGTP < np.inf)` | Total households (highest priority) |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `Total_HH` | mgra | 1,000,000,000 | `(households.WGTP > 0) & (households.WGTP < np.inf)` | Total households |
 
-**Note:** This is the most important control - must match exactly. All other controls are secondary.
+### Household Size
 
-### Household Size (4 controls)
-
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 2 | `HHSize_1` | mgra | 250,000 | `NP == 1` | Single-person households |
-| 3 | `HHSize_2` | mgra | 250,000 | `NP == 2` | Two-person households |
-| 4 | `HHSize_3` | mgra | 250,000 | `NP == 3` | Three-person households |
-| 5 | `HHSize_4Plus` | mgra | 250,000 | `NP >= 4` | Households with 4+ persons |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `HHSize_1` | mgra | 250,000 | `households.NP == 1` | Single-person households |
+| `HHSize_2` | mgra | 250,000 | `households.NP == 2` | Two-person households |
+| `HHSize_3` | mgra | 250,000 | `households.NP == 3` | Three-person households |
+| `HHSize_4Plus` | mgra | 250,000 | `households.NP >= 4` | Households with 4 or more persons |
 
 **Sum constraint:** HHSize_1 + HHSize_2 + HHSize_3 + HHSize_4Plus = Total_HH
 
-### Household Income (7 controls)
+### Household Income
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 6 | `HHInc_0to14999` | mgra | 100,000 | `(HHADJINC >= 0) & (HHADJINC <= 14999)` | Income: $0-$14,999 |
-| 7 | `HHInc_15000to29999` | mgra | 100,000 | `(HHADJINC >= 15000) & (HHADJINC <= 29999)` | Income: $15,000-$29,999 |
-| 8 | `HHInc_30000to59999` | mgra | 100,000 | `(HHADJINC >= 30000) & (HHADJINC <= 59999)` | Income: $30,000-$59,999 |
-| 9 | `HHInc_60000to99999` | mgra | 100,000 | `(HHADJINC >= 60000) & (HHADJINC <= 99999)` | Income: $60,000-$99,999 |
-| 10 | `HHInc_100000to149999` | mgra | 100,000 | `(HHADJINC >= 100000) & (HHADJINC <= 149999)` | Income: $100,000-$149,999 |
-| 11 | `HHInc_150000to199999` | mgra | 100,000 | `(HHADJINC >= 150000) & (HHADJINC <= 199999)` | Income: $150,000-$199,999 |
-| 12 | `HHInc_200000Plus` | mgra | 100,000 | `(HHADJINC >= 200000)` | Income: $200,000+ |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `HHInc_0to14999` | mgra | 100,000 | `(households.HHADJINC >= 0) & (households.HHADJINC <= 14999)` | Income: $0-$14,999 |
+| `HHInc_15000to29999` | mgra | 100,000 | `(households.HHADJINC >= 15000) & (households.HHADJINC <= 29999)` | Income: $15,000-$29,999 |
+| `HHInc_30000to59999` | mgra | 100,000 | `(households.HHADJINC >= 30000) & (households.HHADJINC <= 59999)` | Income: $30,000-$59,999 |
+| `HHInc_60000to99999` | mgra | 100,000 | `(households.HHADJINC >= 60000) & (households.HHADJINC <= 99999)` | Income: $60,000-$99,999 |
+| `HHInc_100000to149999` | mgra | 100,000 | `(households.HHADJINC >= 100000) & (households.HHADJINC <= 149999)` | Income: $100,000-$149,999 |
+| `HHInc_150000to199999` | mgra | 100,000 | `(households.HHADJINC >= 150000) & (households.HHADJINC <= 199999)` | Income: $150,000-$199,999 |
+| `HHInc_200000Plus` | mgra | 100,000 | `(households.HHADJINC >= 200000) & (households.HHADJINC <= np.inf)` | Income: $200,000 or more |
 
 **Variable:** `HHADJINC` = Adjusted household income (inflation-adjusted to ACS year)
 
-### Workers per Household (4 controls)
+### Workers per Household
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 13 | `HHWork_0` | mgra | 100,000 | `workers == 0` | Zero-worker households |
-| 14 | `HHWork_1` | mgra | 100,000 | `workers == 1` | One-worker households |
-| 15 | `HHWork_2` | mgra | 100,000 | `workers == 2` | Two-worker households |
-| 16 | `HHWork_3Plus` | mgra | 100,000 | `workers >= 3` | Households with 3+ workers |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `HHWork_0` | mgra | 100,000 | `households.workers == 0` | Zero-worker households |
+| `HHWork_1` | mgra | 100,000 | `households.workers == 1` | One-worker households |
+| `HHWork_2` | mgra | 100,000 | `households.workers == 2` | Two-worker households |
+| `HHWork_3Plus` | mgra | 100,000 | `households.workers >= 3` | Households with three or more workers |
 
 **Variable:** `workers` = Derived from person-level ESR (employment status) within household
 
-### Children Presence (2 controls)
+### Children Presence (2 reporting measures)
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 17 | `HHChild_0` | mgra | 100,000 | `HUPAC == 4` | No children present |
-| 18 | `HHChild_1Plus` | mgra | 100,000 | `(HUPAC == 1) \| (HUPAC == 2) \| (HUPAC == 3)` | One or more children present |
+| Measure | Geography | Seed table | Population | Expression | Description |
+|---------|-----------|------------|------------|------------|-------------|
+| `HHChild_0` | mgra | households | households | `households.HUPAC == 4` | No children present |
+| `HHChild_1Plus` | mgra | households | households | `(households.HUPAC == 1) \| (households.HUPAC == 2) \| (households.HUPAC == 3)` | One or more children present |
+
+These measures are defined in `reporting_controls.csv` and are **not fitting controls**; PopulationSim does not use them to balance household weights. The reporting configuration specifies `HUPAC` as the source field and the `households` population.
 
 **Variable:** `HUPAC` = HH presence and age of children
 - 1 = With children under 6 only
@@ -83,124 +82,111 @@ Higher importance = tighter constraint during IPF optimization.
 
 ## Person Controls (38 total)
 
-### Sex (2 controls)
+### Sex
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 19 | `Male` | mgra | 1,000,000 | `SEX == 1` | Male persons |
-| 20 | `Female` | mgra | 1,000,000 | `SEX == 2` | Female persons |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `Male` | mgra | 1,000,000 | `persons.SEX == 1` | Male persons |
+| `Female` | mgra | 1,000,000 | `persons.SEX == 2` | Female persons |
 
 **Sum constraint:** Male + Female = Total Population (household + GQ)
 
-### Age (9 controls)
+### Age (12 controls)
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 21 | `Age_LT5` | mgra | 100,000 | `(AGEP >= 0) & (AGEP <= 4)` | Age 0-4 years |
-| 22 | `Age_5to9` | mgra | 100,000 | `(AGEP >= 5) & (AGEP <= 9)` | Age 5-9 years |
-| 23 | `Age_10to14` | mgra | 100,000 | `(AGEP >= 10) & (AGEP <= 14)` | Age 10-14 years |
-| 24 | `Age_15to17` | mgra | 100,000 | `(AGEP >= 15) & (AGEP <= 17)` | Age 15-17 years |
-| 25 | `Age_18to24` | mgra | 100,000 | `(AGEP >= 18) & (AGEP <= 24)` | Age 18-24 years |
-| 26 | `Age_25to34` | mgra | 100,000 | `(AGEP >= 25) & (AGEP <= 34)` | Age 25-34 years |
-| 27 | `Age_35to49` | mgra | 100,000 | `(AGEP >= 35) & (AGEP <= 49)` | Age 35-49 years |
-| 28 | `Age_50to64` | mgra | 100,000 | `(AGEP >= 50) & (AGEP <= 64)` | Age 50-64 years |
-| 29 | `Age_65Plus` | mgra | 100,000 | `(AGEP >= 65)` | Age 65+ years |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `Age_LT5` | mgra | 100,000 | `(persons.AGEP >= 0) & (persons.AGEP <= 4)` | Age 0-4 years |
+| `Age_5to9` | mgra | 100,000 | `(persons.AGEP >= 5) & (persons.AGEP <= 9)` | Age 5-9 years |
+| `Age_10to14` | mgra | 100,000 | `(persons.AGEP >= 10) & (persons.AGEP <= 14)` | Age 10-14 years |
+| `Age_15to17` | mgra | 100,000 | `(persons.AGEP >= 15) & (persons.AGEP <= 17)` | Age 15-17 years |
+| `Age_18to24` | mgra | 100,000 | `(persons.AGEP >= 18) & (persons.AGEP <= 24)` | Age 18-24 years |
+| `Age_25to34` | mgra | 100,000 | `(persons.AGEP >= 25) & (persons.AGEP <= 34)` | Age 25-34 years |
+| `Age_35to44` | mgra | 100,000 | `(persons.AGEP >= 35) & (persons.AGEP <= 44)` | Age 35-44 years |
+| `Age_45to54` | mgra | 100,000 | `(persons.AGEP >= 45) & (persons.AGEP <= 54)` | Age 45-54 years |
+| `Age_55to64` | mgra | 100,000 | `(persons.AGEP >= 55) & (persons.AGEP <= 64)` | Age 55-64 years |
+| `Age_65to74` | mgra | 100,000 | `(persons.AGEP >= 65) & (persons.AGEP <= 74)` | Age 65-74 years |
+| `Age_75to84` | mgra | 100,000 | `(persons.AGEP >= 75) & (persons.AGEP <= 84)` | Age 75-84 years |
+| `Age_85Plus` | mgra | 100,000 | `persons.AGEP >= 85` | Age 85 or older |
 
 **Variable:** `AGEP` = Age in years at time of survey
 
-### Race/Ethnicity (7 controls)
+### Race/Ethnicity (6 controls)
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 30 | `race_White` | mgra | 100,000 | `race == 1` | White alone, non-Hispanic |
-| 31 | `race_Black` | mgra | 100,000 | `race == 2` | Black/African American alone |
-| 32 | `race_AmInd` | mgra | 100,000 | `race == 3` | American Indian/Alaska Native |
-| 33 | `race_Asian` | mgra | 100,000 | `race == 4` | Asian alone |
-| 34 | `race_PacIsl` | mgra | 100,000 | `race == 5` | Pacific Islander alone |
-| 35 | `race_Other` | mgra | 100,000 | `race == 6` | Other race or two+ races |
-| 36 | `race_Hispanic` | mgra | 100,000 | `race == 7` | Hispanic/Latino (any race) |
+| Control Name | Geography | Importance | Expression | Description |
+|--------------|-----------|------------|------------|-------------|
+| `Asian` | mgra | 200,000 | `persons.race == 'Asian alone'` | Asian alone |
+| `Black` | mgra | 200,000 | `persons.race == 'Black or African American alone'` | Black or African American alone |
+| `Hispanic` | mgra | 200,000 | `persons.race == 'Hispanic'` | Hispanic |
+| `Other` | mgra | 200,000 | `persons.race == 'Other'` | Other race |
+| `Two_or_more` | mgra | 200,000 | `persons.race == 'Two or More Races'` | Two or more races |
+| `White` | mgra | 200,000 | `persons.race == 'White alone'` | White alone |
 
-**Variable:** `race` = Derived from `RAC1P` (race) and `HISP` (Hispanic origin)
-- If `HISP > 1`: race = 7 (Hispanic)
-- Else: race = simplified RAC1P category
+These six categories and string labels match the fitting expressions in `controls.csv`.
 
-### Employment Status (17 controls - Region level only)
+### Employment and Labor Force (18 controls - Region level only)
 
-#### Total Employment & Unemployment
+#### Employment by Industry (14 controls)
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 37 | `employed_civilians` | region | 100,000 | `(ESR == 1) \| (ESR == 2) \| (ESR == 4) \| (ESR == 5)` | Civilian employed persons |
-| 38 | `employed_military` | region | 100,000 | `ESR == 6` | Active duty military |
-| 39 | `unemployed` | region | 100,000 | `ESR == 3` | Unemployed persons |
+| Control Name | Importance | Expression | Description |
+|--------------|------------|------------|-------------|
+| `job_1` | 350,000 | `(persons.NAICS2 == '92') & (persons.laborforce == 1)` | Public administration |
+| `job_2` | 350,000 | `(persons.NAICS2 == 'MIL') & (persons.laborforce == 1)` | Military |
+| `job_3` | 350,000 | `((persons.NAICS2 == '11') \| (persons.NAICS2 == '21')) & (persons.laborforce == 1)` | Agriculture and mining |
+| `job_4` | 350,000 | `((persons.NAICS2 == '51') \| (persons.NAICS2 == '54') \| (persons.NAICS2 == '56')) & (persons.laborforce == 1)` | Information, professional, and administrative services |
+| `job_5` | 350,000 | `((persons.NAICS2 == '52') \| (persons.NAICS2 == '53') \| (persons.NAICS2 == '55')) & (persons.laborforce == 1)` | Finance, real estate, and management |
+| `job_6` | 350,000 | `(persons.NAICS2 == '61') & (persons.laborforce == 1)` | Educational services |
+| `job_7` | 350,000 | `(persons.NAICS2 == '62') & (persons.laborforce == 1)` | Health care and social assistance |
+| `job_8` | 350,000 | `((persons.NAICS2 == '44') \| (persons.NAICS2 == '45') \| (persons.NAICS2 == '4M')) & (persons.laborforce == 1)` | Retail trade |
+| `job_9` | 350,000 | `((persons.NAICS2 == '23') \| (persons.NAICS2 == '48') \| (persons.NAICS2 == '49')) & (persons.laborforce == 1)` | Construction and transportation/warehousing |
+| `job_10` | 350,000 | `((persons.NAICS2 == '22') \| (persons.NAICS2 == '31') \| (persons.NAICS2 == '32') \| (persons.NAICS2 == '33') \| (persons.NAICS2 == '42') \| (persons.NAICS2 == '3M')) & (persons.laborforce == 1)` | Utilities, manufacturing, and wholesale trade |
+| `job_11` | 350,000 | `(persons.NAICS2 == '71') & (persons.laborforce == 1)` | Arts, entertainment, and recreation |
+| `job_12` | 350,000 | `(persons.NAICS2 == '721') & (persons.laborforce == 1)` | Accommodation |
+| `job_13` | 350,000 | `(persons.NAICS2 == '722') & (persons.laborforce == 1)` | Food services |
+| `job_14` | 350,000 | `(persons.NAICS2 == '81') & (persons.laborforce == 1)` | Other services |
 
-**Variable:** `ESR` = Employment status recode
-- 1 = Civilian employed, at work
-- 2 = Civilian employed, with job but not at work
-- 3 = Unemployed
-- 4 = Armed forces, at work
-- 5 = Armed forces, with job but not at work
-- 6 = Not in labor force
+#### Labor Force by Race/Ethnicity (4 controls)
 
-#### Workers by Age (7 controls)
+| Control Name | Importance | Expression | Description |
+|--------------|------------|------------|-------------|
+| `lfp_black` | 1,225,000 | `(persons.race == 'Black or African American alone') & ((persons.ESR == 1) \| (persons.ESR == 2) \| (persons.ESR == 3))` | Black or African American labor force |
+| `lfp_hispanic` | 1,225,000 | `(persons.race == 'Hispanic') & ((persons.ESR == 1) \| (persons.ESR == 2) \| (persons.ESR == 3))` | Hispanic labor force |
+| `lfp_other` | 1,225,000 | `((persons.race == 'Other') \| (persons.race == 'Two or More Races') \| (persons.race == 'Asian alone')) & ((persons.ESR == 1) \| (persons.ESR == 2) \| (persons.ESR == 3))` | Other, two-or-more-race, and Asian labor force |
+| `lfp_white` | 1,225,000 | `(persons.race == 'White alone') & ((persons.ESR == 1) \| (persons.ESR == 2) \| (persons.ESR == 3))` | White labor force |
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 40 | `workers_age16to19` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 16) & (AGEP <= 19)` | Workers age 16-19 |
-| 41 | `workers_age20to24` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 20) & (AGEP <= 24)` | Workers age 20-24 |
-| 42 | `workers_age25to34` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 25) & (AGEP <= 34)` | Workers age 25-34 |
-| 43 | `workers_age35to44` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 35) & (AGEP <= 44)` | Workers age 35-44 |
-| 44 | `workers_age45to54` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 45) & (AGEP <= 54)` | Workers age 45-54 |
-| 45 | `workers_age55to64` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 55) & (AGEP <= 64)` | Workers age 55-64 |
-| 46 | `workers_age65Plus` | region | 100,000 | `((ESR == 1) \| (ESR == 2)) & (AGEP >= 65)` | Workers age 65+ |
+All 18 employment and labor-force controls apply at the region geography.
 
-#### Labor Force Participation by Age (7 controls)
+## Group Quarters Controls (3 separate runs)
 
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 47 | `labor_force_age16to19` | region | 100,000 | `(ESR <= 5) & (AGEP >= 16) & (AGEP <= 19)` | Labor force age 16-19 |
-| 48 | `labor_force_age20to24` | region | 100,000 | `(ESR <= 5) & (AGEP >= 20) & (AGEP <= 24)` | Labor force age 20-24 |
-| 49 | `labor_force_age25to34` | region | 100,000 | `(ESR <= 5) & (AGEP >= 25) & (AGEP <= 34)` | Labor force age 25-34 |
-| 50 | `labor_force_age35to44` | region | 100,000 | `(ESR <= 5) & (AGEP >= 35) & (AGEP <= 44)` | Labor force age 35-44 |
-| 51 | `labor_force_age45to54` | region | 100,000 | `(ESR <= 5) & (AGEP >= 45) & (AGEP <= 54)` | Labor force age 45-54 |
-| 52 | `labor_force_age55to64` | region | 100,000 | `(ESR <= 5) & (AGEP >= 55) & (AGEP <= 64)` | Labor force age 55-64 |
-| 53 | `labor_force_age65Plus` | region | 100,000 | `(ESR <= 5) & (AGEP >= 65)` | Labor force age 65+ |
+Each group-quarters (GQ) type is processed in its own PopulationSim run, using a type-specific configuration directory, settings file, seed data, and MGRA control data. These are fitting controls in the GQ runs, not post-IPF exact-sampling steps.
 
-**Note:** Employment controls are **region-level only** (not MGRA-level) because:
-- Employment data less reliable at fine geography
-- Labor force participation is regional economic characteristic
-- Reduces computational complexity
+| GQ type | Configuration | Control field | Importance | Expression |
+|---------|---------------|---------------|------------|------------|
+| Military | [`configs_gq_mil`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_mil) | `GQ_Military` | 10,000,000,000 | `households.gq_type == 1` |
+| College | [`configs_gq_col`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_col) | `GQ_College` | 10,000,000,000 | `households.gq_type == 2` |
+| Other | [`configs_gq_oth`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_oth) | `GQ_Other` | 5,000,000,000 | `households.gq_type == 3` |
 
-## Group Quarters Controls (3 total)
-
-Group quarters controls use **exact sampling** (not IPF importance weights):
-
-| ID | Control Name | Geography | Importance | Expression | Description |
-|----|-------------|-----------|------------|------------|-------------|
-| 57 | `gq_mil_pop` | mgra | None | `gq_type == 1` | Military group quarters population |
-| 58 | `gq_college_pop` | mgra | None | `gq_type == 2` | College dormitory population |
-| 59 | `gq_other_pop` | mgra | None | `gq_type == 3` | Other group quarters population |
-
-**Process:** After IPF synthesis, GQ persons are sampled from seed data to exactly match these totals (no balancing needed).
+Each directory contains a `controls.csv` defining the `Total_GQ` MGRA target and a `settings.yaml` that selects the corresponding GQ household/person seed files and MGRA control data. The settings use `Total_GQ` as the total-household control and write GQ synthetic population outputs.
 
 ## Control Data Sources
 
-| Controls | Data Source | Query/File |
-|----------|-------------|------------|
-| 1-36 (HH & Person) | UDM Staging Database | `sql/mgra_controls.sql` |
-| 37-53 (Employment) | Economic Team CSV | `data/Economic Team Region Controls.csv` |
-| 57-59 (Group Quarters) | UDM Staging Database | `sql/mgra_controls.sql` (separate section) |
+| Definitions | Configuration file |
+|-------------|---------------------|
+| 54 fitting controls | [`populationsim/configs/controls.csv`](https://github.com/SANDAG/Population-Sim/blob/main/populationsim/configs/controls.csv) |
+| 2 reporting measures | [`populationsim/configs/reporting_controls.csv`](https://github.com/SANDAG/Population-Sim/blob/main/populationsim/configs/reporting_controls.csv) |
+| GQ fitting controls and run settings | [`populationsim/configs_gq_mil`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_mil), [`configs_gq_col`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_col), and [`configs_gq_oth`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_oth) |
 
 ## Control Validation
 
-Before running PopulationSim, verify controls pass these checks:
+Before running PopulationSim, verify generated control totals pass these checks:
 
 ### 1. Completeness
 ```python
 # All MGRAs should have controls (even if zero)
 df_controls = pd.read_csv('populationsim/data/controls.csv')
-unique_mgras = df_controls['mgra'].nunique()
-assert unique_mgras == 23002, f"Missing MGRAs: {23002 - unique_mgras}"
+expected_mgras = set(pd.read_csv('populationsim/data/geo_cross_walk.csv')['mgra'])
+actual_mgras = set(df_controls['mgra'].unique())
+missing_mgras = expected_mgras - actual_mgras
+assert not missing_mgras, f"Missing MGRAs: {len(missing_mgras)}"
 ```
 
 ### 2. Summation Logic
@@ -231,38 +217,20 @@ assert 1_000_000 < region_hh < 2_000_000, f"Unreasonable HH total: {region_hh:,}
 
 ## Adding Custom Controls
 
-To add a new control variable:
+Fitting-control definitions use this schema in `populationsim/configs/controls.csv`:
 
-**1. Define in `populationsim/configs/controls.csv`:**
 ```csv
-target,control_name,seed_table,geography,importance
-household,HHType_Family,households,mgra,100000
+target,geography,seed_table,importance,control_field,expression
+HHSize_1,mgra,households,250000,HHSize_1,households.NP == 1
 ```
 
-**2. Add expression to seed data creation:**
-```python
-# In python/build_seed_data.py
-df_households['HHType_Family'] = (df_households['HHT'].isin([1, 2, 3, 4, 5, 6])).astype(int)
-```
+Reporting-measure definitions use this separate schema in `populationsim/configs/reporting_controls.csv`:
 
-**3. Add to control generation query:**
-```sql
--- In sql/mgra_controls.sql
-SELECT 
-    mgra,
-    'HHType_Family' as target,
-    SUM(CASE WHEN household_type IN ('Family') THEN households ELSE 0 END) as value
-FROM staging_table
-GROUP BY mgra
-```
-
-**4. Test with small geography first:**
-```yaml
-# In config.yml, test with one year and verify
-years:
-  - 2022
+```csv
+target,geography,seed_table,control_field,population,expression
+HHChild_0,mgra,households,HHChild_0,households,households.HUPAC == 4
 ```
 
 ---
 
-**Next:** [Algorithm Details](Algorithm-Details) - How PopulationSim balances these 56 controls
+**Next:** [Algorithm Details](Algorithm-Details) - How PopulationSim balances the fitting controls
