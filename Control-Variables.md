@@ -175,45 +175,6 @@ Each directory contains a `controls.csv` defining the `Total_GQ` MGRA target and
 | 2 reporting measures | [`populationsim/configs/reporting_controls.csv`](https://github.com/SANDAG/Population-Sim/blob/main/populationsim/configs/reporting_controls.csv) |
 | GQ fitting controls and run settings | [`populationsim/configs_gq_mil`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_mil), [`configs_gq_col`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_col), and [`configs_gq_oth`](https://github.com/SANDAG/Population-Sim/tree/main/populationsim/configs_gq_oth) |
 
-## Control Validation
-
-Before running PopulationSim, verify generated control totals pass these checks:
-
-### 1. Completeness
-```python
-# All MGRAs should have controls (even if zero)
-df_controls = pd.read_csv('populationsim/data/controls.csv')
-expected_mgras = set(pd.read_csv('populationsim/data/geo_cross_walk.csv')['mgra'])
-actual_mgras = set(df_controls['mgra'].unique())
-missing_mgras = expected_mgras - actual_mgras
-assert not missing_mgras, f"Missing MGRAs: {len(missing_mgras)}"
-```
-
-### 2. Summation Logic
-```python
-# Household size should sum to total households
-for mgra in df_controls['mgra'].unique():
-    total_hh = df_controls.loc[(df_controls['mgra'] == mgra) & 
-                                (df_controls['target'] == 'Total_HH'), 'value'].sum()
-    size_sum = df_controls.loc[(df_controls['mgra'] == mgra) & 
-                                (df_controls['target'].isin(['HHSize_1', 'HHSize_2', 
-                                                              'HHSize_3', 'HHSize_4Plus'])), 
-                                'value'].sum()
-    assert abs(total_hh - size_sum) < 1, f"MGRA {mgra}: Size sum mismatch"
-```
-
-### 3. Non-Negative Values
-```python
-# All controls must be >= 0
-assert (df_controls['value'] >= 0).all(), "Negative control values found!"
-```
-
-### 4. Reasonable Ranges
-```python
-# Total HH should be in expected range
-region_hh = df_controls.loc[df_controls['target'] == 'Total_HH', 'value'].sum()
-assert 1_000_000 < region_hh < 2_000_000, f"Unreasonable HH total: {region_hh:,}"
-```
 
 ## Adding Custom Controls
 
