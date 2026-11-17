@@ -19,7 +19,7 @@ Before you begin, ensure you have:
 ```powershell
 git clone https://github.com/SANDAG/Population-Sim.git
 cd Population-Sim
-git checkout new_populationsim
+git checkout main
 ```
 
 ### Step 2: Install Dependencies with uv
