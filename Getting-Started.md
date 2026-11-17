@@ -29,9 +29,7 @@ git checkout main
 pip install uv
 
 # Create virtual environment and install dependencies
-uv venv
-.venv\Scripts\Activate.ps1
-uv pip install -e .
+uv sync
 ```
 
 ### Step 3: Verify Installation
