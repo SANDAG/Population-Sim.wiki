@@ -137,7 +137,7 @@ This opens a web interface at `http://localhost:8501` showing:
 .venv\Scripts\Activate.ps1
 
 # Reinstall in editable mode
-uv pip install -e .
+uv sync
 ```
 
 ### Issue: "pyodbc.Error: Data source name not found"
@@ -162,7 +162,7 @@ python -c "from python.build_seed_data import main; main()"
 
 **Causes:**
 - First run creates seed data (~15 minutes - this is normal)
-- Running all 7 years takes ~2-3 hours total
+- Running all 7 years takes ~4-5 hours total
 - Database queries may be slow depending on network
 
 **Solution:** Run one year first to verify:
@@ -181,11 +181,11 @@ years:
 |------|------|-------|
 | Seed data creation | ~15 min | One-time operation |
 | Control generation | ~5 min | Per year |
-| PopulationSim synthesis | ~60-75 min | Per year, 22 parallel processes |
+| PopulationSim synthesis | ~40-50 min | Per year, 22 parallel processes |
 | Group quarters | ~2 min | Per year |
 | ABM output creation | ~3 min | Per year |
-| **Total (1 year)** | **~80 min** | After seed data exists |
-| **Total (all 7 years)** | **~8-10 hours** | Including seed data |
+| **Total (1 year)** | **~50 min** | After seed data exists |
+| **Total (all 7 years)** | **~4-5 hours** | Including seed data |
 
 ## Next Steps
 
